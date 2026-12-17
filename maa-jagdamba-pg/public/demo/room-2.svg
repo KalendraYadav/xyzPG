@@ -1,0 +1,8 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" preserveAspectRatio="xMidYMid slice"><rect width="1200" height="900" fill="#f6a98f"/><rect y="660" width="1200" height="240" fill="#a8703f"/>
+<path d="M0 720H1200M0 800H1200" stroke="#8f5c31" stroke-width="4"/><rect x="480" y="110" width="420" height="330" rx="8" fill="#7a4a25"/><rect x="494" y="124" width="392" height="302" fill="#8fd0ee"/>
+<path d="M494 426L627.0 258.5L711.0 347.6L795.0 275.0L886 426Z" fill="#4f8f6a"/><path d="M690.0 124V426" stroke="#7a4a25" stroke-width="12"/>
+<rect x="40.0" y="360" width="40" height="340" fill="#4a2f1c"/><rect x="60.0" y="520" width="580" height="120" rx="26" fill="#fff"/>
+<rect x="210.0" y="500" width="440" height="150" rx="30" fill="#187a30"/><rect x="90.0" y="480" width="130" height="70" rx="30" fill="#fff7d6"/>
+<rect x="60.0" y="630" width="590" height="40" fill="#4a2f1c"/><rect x="880" y="540" width="240" height="22" fill="#4a2f1c"/><path d="M900 560V700M1100 560V700" stroke="#4a2f1c" stroke-width="16"/>
+<path d="M990 540V470" stroke="#333" stroke-width="8"/><path d="M950 480L1030 480L1010 430H970Z" fill="#ffcf33"/>
+</svg>
