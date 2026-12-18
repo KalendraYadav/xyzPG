@@ -21,8 +21,8 @@ const make = (i: number, o: Partial<Property> & Pick<Property, "name" | "gender"
   return {
     id: `demo-${i}`,
     slug: `maa-jagdamba-pg-${i}`,
-    city: "Jaipur",
-    address: `${o.area}, Jaipur`,
+    city: "Greater Noida",
+    address: `${o.area}, Greater Noida`,
     summary: "Well-maintained rooms with high-speed Wi-Fi, study desks, and daily housekeeping.",
     description: "Thoughtfully designed rooms for students and working professionals with comfortable bedding, dedicated study desks, wardrobes, and quiet surroundings.",
     food: "Home-style breakfast, lunch, and dinner served fresh in the shared dining area.",
@@ -54,7 +54,7 @@ export const demoProperties: Property[] = [
   make(1, {
     name: "Maa Jagdamba Residency",
     gender: "boys",
-    area: "Malviya Nagar",
+    area: "Alpha 2",
     facilities: ["furnished", "wifi", "ro", "food", "laundry", "power"],
     rooms: [
       { sharing: 2, ac: true, rent: 7000, deposit: 7000, total: 6, available: 2 },
@@ -64,7 +64,7 @@ export const demoProperties: Property[] = [
   make(2, {
     name: "Maa Jagdamba Girls PG",
     gender: "girls",
-    area: "Vaishali Nagar",
+    area: "Delta 1",
     facilities: ["furnished", "wifi", "ro", "bathroom", "security", "housekeeping"],
     rooms: [
       { sharing: 1, ac: true, rent: 9500, deposit: 9500, total: 4, available: 1 },
@@ -74,7 +74,7 @@ export const demoProperties: Property[] = [
   make(3, {
     name: "Maa Jagdamba Co-Living",
     gender: "unisex",
-    area: "Mansarovar",
+    area: "Alpha 1",
     facilities: ["furnished", "wifi", "parking"],
     rooms: [{ sharing: 3, rent: 5000, deposit: 5000, total: 6, available: 0 }],
   }),

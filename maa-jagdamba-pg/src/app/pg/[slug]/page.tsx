@@ -7,9 +7,13 @@ import Gallery from "@/components/Gallery";
 import SaveButton from "@/components/SaveButton";
 import Icon, { type IconName } from "@/components/Icon";
 import CardPhotos from "@/components/CardPhotos";
+import JsonLd from "@/components/JsonLd";
+import { DEFAULT_OG_IMAGE, SITE_NAME, breadcrumbJsonLd, propertyJsonLd } from "@/lib/seo";
 
 export const revalidate = 60;
-export async function generateStaticParams() { return []; }
+export async function generateStaticParams() {
+  return (await getProperties()).map((p) => ({ slug: p.slug }));
+}
 
 type Props = { params: Promise<{ slug: string }> };
 const find = async (slug: string) => (await getProperties()).find((p) => p.slug === slug);
@@ -17,11 +21,29 @@ const find = async (slug: string) => (await getProperties()).find((p) => p.slug 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const p = await find((await params).slug);
   if (!p) return { title: "Property not found" };
-  const image = cover(p)?.url;
+  const image = cover(p)?.url || DEFAULT_OG_IMAGE;
+  const location = [p.area, p.city].filter(Boolean).join(", ");
+  const title = `${p.name}${location ? `, ${location}` : ""}`;
+  const description = p.summary || `${GENDER[p.gender]} PG accommodation in ${location || "Greater Noida"}. Compare rooms, monthly rent, and facilities.`;
   return {
-    title: `${p.name}, ${p.area}`, description: p.summary || undefined,
+    title,
+    description,
     alternates: { canonical: `/pg/${p.slug}` },
-    openGraph: image && isHttps(image) ? { images: [image] } : undefined,
+    openGraph: {
+      type: "website",
+      siteName: SITE_NAME,
+      locale: "en_IN",
+      url: `/pg/${p.slug}`,
+      title,
+      description,
+      images: (isHttps(image) || image.startsWith("/")) ? [{ url: image, alt: p.name }] : undefined,
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: (isHttps(image) || image.startsWith("/")) ? [image] : undefined,
+    },
   };
 }
 
@@ -51,6 +73,14 @@ export default async function PropertyPage({ params }: Props) {
 
   return (
     <div className="wrap pb-28 sm:pt-5 lg:pb-0">
+      <JsonLd data={[
+        propertyJsonLd(p),
+        breadcrumbJsonLd([
+          { name: "Home", path: "/" },
+          { name: "Explore PGs", path: "/explore" },
+          { name: p.name, path: `/pg/${p.slug}` },
+        ]),
+      ]} />
       <nav aria-label="Breadcrumb" className="mb-4 hidden text-sm text-muted sm:block"><Link href="/explore">Explore PGs</Link> / <span className="text-ink">{p.name}</span></nav>
       <Gallery media={p.media} coverId={p.cover_id} name={p.name} />
       <div className="mt-4 lg:grid lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-6">
@@ -70,7 +100,7 @@ export default async function PropertyPage({ params }: Props) {
 
           {p.facilities.length > 0 && (
             <Section title="Amenities" tone="bg-sky">
-              <ul className="grid grid-cols-4 gap-x-2 gap-y-5 sm:grid-cols-6">
+              <ul className="grid grid-cols-3 gap-x-2 gap-y-5 min-[425px]:grid-cols-4 sm:grid-cols-6">
                 {p.facilities.map((f) => (
                   <li key={f} className="text-center">
                     <span className="mx-auto grid size-14 place-items-center rounded-full bg-white"><Icon name={f as IconName} className="size-7" /></span>
@@ -97,7 +127,7 @@ export default async function PropertyPage({ params }: Props) {
                         <p className="text-sm text-muted">{r.total === 0 ? "Ask for availability" : full ? "Fully occupied" : `${r.available} of ${r.total} rooms available`}{" · "}{r.deposit ? `Deposit ${inr(r.deposit)}` : "Deposit: please ask"}</p>
                       </div>
                       {p.facilities.length > 0 && <p className="scroller -mx-2.5 mt-3 bg-mint px-4 py-2.5 text-sm whitespace-nowrap">{p.facilities.map((f) => FACILITIES[f]?.label ?? f).join("  •  ")}</p>}
-                      <div className="mt-auto flex items-center justify-between gap-3 px-2 pt-3 pb-1">
+                      <div className="mt-auto flex flex-wrap items-center justify-between gap-3 px-2 pt-3 pb-1">
                         <p>
                           {r.rent ? <><b className="block text-xl text-brand">{inr(r.rent)}</b><span className="block text-xs text-muted">per month</span></> : <b className="text-brand">Rent on enquiry</b>}
                           <Link href={`${enquire}&room=${encodeURIComponent(preferred)}`} className="block py-1 text-sm font-bold text-danger">{full ? "Join the waiting list" : "Check availability"}</Link>
@@ -143,7 +173,7 @@ export default async function PropertyPage({ params }: Props) {
           </div>
         </aside>
       </div>
-      <div className="fixed inset-x-0 bottom-0 z-30 flex gap-2 rounded-t-3xl bg-white p-3 shadow-[0_-8px_24px_rgb(20_70_30/0.12)] pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:hidden">{actions}</div>
+      <div className="fixed inset-x-0 bottom-0 z-30 flex gap-2 rounded-t-3xl bg-white p-3 shadow-[0_-8px_24px_rgb(20_70_30/0.12)] pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:hidden [&_a]:!px-3 [&_a]:text-sm min-[375px]:[&_a]:!px-5 min-[375px]:[&_a]:text-base">{actions}</div>
     </div>
   );
 }

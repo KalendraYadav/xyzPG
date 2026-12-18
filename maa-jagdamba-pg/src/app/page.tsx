@@ -1,6 +1,8 @@
 import Link from "next/link";
+import type { Metadata } from "next";
 import { getProperties, getSite } from "@/lib/data";
 import { FACILITIES, GENDER, SHARING, availability, cover, inr, startingRent } from "@/lib/utils";
+import { pageMetadata } from "@/lib/seo";
 import type { Media } from "@/lib/types";
 import Photo from "@/components/Photo";
 import PropertyCard from "@/components/PropertyCard";
@@ -10,6 +12,20 @@ import HeroSlider from "@/components/HeroSlider";
 import SpacesGallery from "@/components/SpacesGallery";
 
 export const revalidate = 60;
+export const metadata: Metadata = pageMetadata({
+  title: "PG in Greater Noida for Students & Professionals | Maa Jagdamba PG",
+  description:
+    "Explore boys PG, girls PG, and co-living accommodation in Greater Noida. Compare single, double, and triple-sharing rooms, facilities, and rent directly with the owner.",
+  path: "/",
+  keywords: [
+    "PG in Greater Noida",
+    "Paying Guest Accommodation in Greater Noida",
+    "Boys PG in Greater Noida",
+    "Girls PG in Greater Noida",
+    "Student accommodation in Greater Noida",
+    "Affordable PG accommodation",
+  ],
+});
 
 export default async function Home() {
   const [properties, site] = await Promise.all([getProperties(), getSite()]);
@@ -70,7 +86,7 @@ export default async function Home() {
             {featured.slice(0, 3).map((p) => {
               const rent = startingRent(p);
               return (
-                <Link key={p.id} href={`/pg/${p.slug}`} className="group relative h-96 w-[74%] shrink-0 snap-start overflow-hidden rounded-[1.75rem] text-white shadow-soft sm:w-80 lg:h-[28rem] lg:w-auto">
+                <Link key={p.id} href={`/pg/${p.slug}`} className="group relative h-96 w-[82%] shrink-0 snap-start overflow-hidden rounded-[1.75rem] text-white shadow-soft min-[425px]:w-[74%] sm:w-80 lg:h-[28rem] lg:w-auto">
                   <Photo media={cover(p)} alt="" sizes="360px" className="transition-transform duration-700 group-hover:scale-110" />
                   <span className="absolute inset-0 bg-gradient-to-b from-black/85 via-black/20 to-black/60" />
                   <span className="absolute inset-x-0 top-0 p-5">
@@ -107,7 +123,7 @@ export default async function Home() {
           <div className="rounded-[2rem] bg-sky p-5 sm:p-8">
             <h2 id="fac" className="h-section">Amenities</h2>
             <p className="text-sm text-muted">Offered differs by property.</p>
-            <ul className="mt-5 grid grid-cols-4 gap-x-2 gap-y-5 sm:grid-cols-6 lg:grid-cols-11">
+            <ul className="mt-5 grid grid-cols-3 gap-x-2 gap-y-5 min-[425px]:grid-cols-4 sm:grid-cols-6 lg:grid-cols-11">
               {offered.map((k) => (
                 <li key={k} className="text-center">
                   <Link href="/facilities" className="group block">

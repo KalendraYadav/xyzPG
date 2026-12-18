@@ -1,3 +1,5 @@
+import Image from "next/image";
+
 interface GalleryPhoto {
   src: string;
   alt: string;
@@ -83,14 +85,13 @@ function MarqueeRow({ photos, direction, label }: {
                 key={photo.src}
                 className="aspect-[3/2] w-[260px] shrink-0 overflow-hidden rounded-[1.5rem] bg-ivory shadow-[0_2px_6px_rgb(17_26_18/0.05),0_12px_28px_rgb(17_26_18/0.08)] sm:w-[330px] sm:rounded-[1.75rem] lg:w-[400px]"
               >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
+                <Image
                   src={photo.src}
                   alt={isClone ? "" : photo.alt}
                   width={photo.width}
                   height={photo.height}
+                  sizes="(min-width: 1024px) 400px, (min-width: 640px) 330px, 260px"
                   loading="lazy"
-                  decoding="async"
                   className="size-full object-cover transition-transform duration-500 ease-out hover:scale-[1.03]"
                 />
               </li>
@@ -105,9 +106,9 @@ function MarqueeRow({ photos, direction, label }: {
 /** Dual-row, opposite-direction infinite CSS marquee showcasing authentic PG living spaces. */
 export default function SpacesGallery() {
   return (
-    <section className="mt-14 sm:mt-16" aria-labelledby="spaces-heading">
+    <section className="cv-auto mt-14 sm:mt-16" aria-labelledby="spaces-heading">
       <div className="wrap text-center">
-        <h2 id="spaces-heading" className="text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
+        <h2 id="spaces-heading" className="text-[1.75rem] leading-tight font-semibold tracking-tight text-ink min-[375px]:text-3xl sm:text-4xl">
           Spaces That Feel Like Home.
         </h2>
         <p className="mx-auto mt-3 max-w-2xl text-base text-muted sm:text-lg">

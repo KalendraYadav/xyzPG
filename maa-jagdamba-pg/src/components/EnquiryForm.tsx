@@ -1,24 +1,33 @@
 "use client";
 import { useSearchParams } from "next/navigation";
-import { useState } from "react";
-import { hasSupabase, supabase } from "@/lib/supabase";
+import { Suspense, useCallback, useEffect, useState } from "react";
 import { SHARING, waLink } from "@/lib/utils";
+
+const hasSupabase = Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY);
 
 type Errors = Partial<Record<"name" | "mobile" | "message", string>>;
 
+function EnquiryPresetSync({ onSync }: { onSync: (pg: string, room: string) => void }) {
+  const params = useSearchParams();
+  const pg = params.get("pg") ?? "";
+  const room = params.get("room") ?? "";
+  useEffect(() => { onSync(pg, room); }, [pg, room, onSync]);
+  return null;
+}
+
 export default function EnquiryForm({ options, whatsapp, variant = "light" }: { options: { slug: string; name: string }[]; whatsapp: string; variant?: "light" | "glass" }) {
   const glass = variant === "glass";
-  const params = useSearchParams();
-  const preset = params.get("pg") ?? "";
-  const roomPreset = params.get("room") ?? "";
+  const [pgSel, setPgSel] = useState("");
+  const [roomSel, setRoomSel] = useState("");
+  const syncPreset = useCallback((pg: string, room: string) => {
+    if (pg) setPgSel(pg);
+    if (room) setRoomSel(room);
+  }, []);
   const [errors, setErrors] = useState<Errors>({});
-  const [state, setState] = useState<{ kind: "idle" | "busy" | "saved" | "whatsapp" | "error"; link?: string }>({ kind: "idle" });
+  const [state, setState] = useState<{ kind: "idle" | "busy" | "saved" | "whatsapp" | "offline" | "error"; link?: string }>({ kind: "idle" });
   const preview = process.env.NEXT_PUBLIC_DEMO === "1";
   const direct = !hasSupabase && !preview;
-
-  if (direct && !waLink(whatsapp, "x")) return (
-    <div className="panel"><p className="font-bold">The enquiry form is not switched on yet.</p><p className="mt-1 text-muted">Please use the other contact details on this page.</p></div>
-  );
+  const offline = direct && !waLink(whatsapp, "x");
 
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -39,13 +48,19 @@ export default function EnquiryForm({ options, whatsapp, variant = "light" }: { 
     const link = waLink(whatsapp, text);
     if (preview) {
       form.reset();
+      setPgSel("");
+      setRoomSel("");
       return setState({ kind: "saved" });
+    }
+    if (offline) {
+      return setState({ kind: "offline" });
     }
     if (direct) {
       window.open(link, "_blank", "noopener");
       return setState({ kind: "whatsapp", link });
     }
     setState({ kind: "busy" });
+    const { supabase } = await import("@/lib/supabase");
     const { error } = await supabase().from("enquiries").insert({ name: d.name.trim(), mobile, pg_name: pg, room_type: d.room, message: d.message.trim() });
     setState(error ? { kind: "error", link } : { kind: "saved", link });
     if (!error) form.reset();
@@ -63,21 +78,28 @@ export default function EnquiryForm({ options, whatsapp, variant = "light" }: { 
 
   return (
     <form onSubmit={submit} noValidate className={glass ? "rounded-[1.75rem] border border-white/20 bg-[#06180c]/45 p-5 text-white shadow-[0_20px_50px_rgba(0,0,0,0.28)] sm:p-7" : "card !p-5 sm:!p-7"}>
+      <Suspense fallback={null}><EnquiryPresetSync onSync={syncPreset} /></Suspense>
       <h2 className="text-xl font-bold">Ask about a room</h2>
+      {offline && (
+        <p className={`mt-2 rounded-xl px-3.5 py-2 text-xs font-medium ${glass ? "border border-white/20 bg-white/10 text-mint" : "bg-olive text-muted"}`}>
+          Online enquiry submission is temporarily offline while our direct booking service is being connected.
+        </p>
+      )}
       <div className="mt-4"><label className="block"><span className={labelCls}>Name</span><input name="name" placeholder="Your full name" className={inputCls} autoComplete="name" maxLength={80} {...field("name")} /></label>{error("name")}</div>
       <div className="mt-4"><label className="block"><span className={labelCls}>Mobile number</span><input name="mobile" type="tel" inputMode="tel" placeholder="10-digit mobile number" autoComplete="tel" className={inputCls} {...field("mobile")} /></label>{error("mobile")}</div>
       <div className="mt-4 grid gap-4 sm:grid-cols-2">
         <label><span className={labelCls}>Interested PG</span>
-          <select name="pg" className={selectCls} defaultValue={preset}><option value="">Not sure yet</option>{options.map((o) => <option key={o.slug} value={o.slug}>{o.name}</option>)}</select></label>
+          <select name="pg" className={selectCls} value={pgSel} onChange={(e) => setPgSel(e.target.value)}><option value="">Not sure yet</option>{options.map((o) => <option key={o.slug} value={o.slug}>{o.name}</option>)}</select></label>
         <label><span className={labelCls}>Preferred room type</span>
-          <select name="room" className={selectCls} defaultValue={roomPreset}><option value="">Any</option>{[1, 2, 3].map((n) => <option key={n}>{SHARING[n]} sharing</option>)}</select></label>
+          <select name="room" className={selectCls} value={roomSel} onChange={(e) => setRoomSel(e.target.value)}><option value="">Any</option>{[1, 2, 3].map((n) => <option key={n}>{SHARING[n]} sharing</option>)}</select></label>
       </div>
       <div className="mt-4"><label className="block"><span className={labelCls}>Message</span><textarea name="message" rows={3} placeholder="Preferred move-in date or room questions" className={inputCls} {...field("message")} /></label>{error("message")}</div>
       <input name="website" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden="true" />
-      <button className="btn-primary mt-5 w-full shadow-soft" disabled={state.kind === "busy"}>{state.kind === "busy" ? "Sending…" : direct ? "Continue on WhatsApp" : "Send enquiry"}</button>
+      <button className="btn-primary mt-5 w-full shadow-soft" disabled={state.kind === "busy"}>{state.kind === "busy" ? "Sending…" : direct && !offline ? "Continue on WhatsApp" : "Send enquiry"}</button>
       <div role="status" aria-live="polite">
         {state.kind === "saved" && <p className={`mt-4 rounded-xl p-4 font-semibold ${glass ? "border border-brand/40 bg-brand/35 text-mint" : "bg-brand-soft text-brand-dark"}`}>Thank you. Your enquiry has been received.</p>}
         {state.kind === "whatsapp" && <p className={`mt-4 rounded-xl p-4 ${glass ? "border border-brand/40 bg-brand/35 text-mint" : "bg-brand-soft text-brand-dark"}`}>Press send in WhatsApp to finish. <a href={state.link} target="_blank" rel="noopener noreferrer" className="font-bold underline">Open WhatsApp again</a></p>}
+        {state.kind === "offline" && <p className={`mt-4 rounded-xl p-4 text-sm font-medium ${glass ? "border border-white/25 bg-white/15 text-mint" : "bg-olive text-ink"}`}>Direct form submission is temporarily unavailable. Please reach us through our social channels on this page.</p>}
         {state.kind === "error" && <p className={`mt-4 rounded-xl p-4 ${glass ? "border border-red-400/40 bg-red-950/60 text-[#ffb4b4]" : "bg-red-50 text-danger"}`}>Your enquiry could not be sent. Please try again{state.link && <> or <a href={state.link} className="font-bold underline">send it on WhatsApp</a></>}.</p>}
       </div>
     </form>

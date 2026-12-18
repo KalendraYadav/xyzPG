@@ -5,9 +5,16 @@ import { cover, inr, startingRent } from "@/lib/utils";
 import type { Media } from "@/lib/types";
 import Photo from "@/components/Photo";
 import Icon, { type IconName } from "@/components/Icon";
+import JsonLd from "@/components/JsonLd";
+import { breadcrumbJsonLd, pageMetadata } from "@/lib/seo";
 
 export const revalidate = 60;
-export const metadata: Metadata = { title: "About Us", alternates: { canonical: "/about" } };
+export const metadata: Metadata = pageMetadata({
+  title: "About Greenfield XYZ PG | Student & Professional Accommodation",
+  description:
+    "Learn about our clean, furnished paying guest accommodation for students and working professionals with transparent pricing and direct owner support.",
+  path: "/about",
+});
 
 const PLACEHOLDER_PG_NAME = "Greenfield XYZ PG";
 
@@ -62,6 +69,7 @@ export default async function About() {
 
   return (
     <div className="wrap pt-6 pb-6 sm:pt-8">
+      <JsonLd data={breadcrumbJsonLd([{ name: "Home", path: "/" }, { name: "About Us", path: "/about" }])} />
       {/* Mint editorial header matching site theme */}
       <section className="rounded-[2rem] bg-mint p-6 shadow-soft sm:p-9">
         <span className="inline-block rounded-full bg-white/80 px-3 py-1 text-xs font-semibold text-brand">

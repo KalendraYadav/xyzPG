@@ -16,7 +16,7 @@
   --color-ivory: #eef6df;
   --color-gold: #7a5c00;
   --color-danger: #c62828;
-  --font-sans: "Figtree Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-figtree), "Figtree Variable", ui-sans-serif, system-ui, sans-serif;
   --shadow-soft: 0 2px 4px rgb(20 70 30 / 0.04), 0 14px 32px rgb(20 70 30 / 0.10);
 
   --animate-bob: bob 5s ease-in-out infinite;
@@ -60,6 +60,7 @@
 @utility chip { @apply inline-flex min-h-10 items-center rounded-full bg-olive px-4 text-sm font-semibold whitespace-nowrap transition-[scale] active:scale-95; }
 @utility chip-on { @apply inline-flex min-h-10 items-center rounded-full bg-brand px-4 text-sm font-semibold whitespace-nowrap text-white transition-[scale] active:scale-95; }
 @utility scroller { @apply flex snap-x snap-mandatory overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden; }
+@utility cv-auto { content-visibility: auto; contain-intrinsic-size: auto 560px; }
 
 /* Soft squares and travelling dashed paths behind the hero */
 .confetti-field {
@@ -84,6 +85,7 @@
 .marquee-viewport {
   overflow: hidden;
   padding-block: 0.75rem;
+  contain: layout style;
 }
 @media (min-width: 640px) {
   .marquee-viewport {

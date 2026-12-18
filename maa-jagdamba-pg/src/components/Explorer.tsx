@@ -1,29 +1,42 @@
 "use client";
 import { usePathname, useSearchParams } from "next/navigation";
-import { useEffect, useState } from "react";
+import { Suspense, useCallback, useEffect, useState } from "react";
 import type { Property } from "@/lib/types";
 import { FILTER_KEYS, RENT_RANGES, filterProperties, inr, type Filters } from "@/lib/utils";
 import PropertyCard from "./PropertyCard";
 import Icon from "./Icon";
 
+function SearchParamSync({ onSync }: { onSync: (qs: string) => void }) {
+  const qs = useSearchParams().toString();
+  useEffect(() => { onSync(qs); }, [qs, onSync]);
+  return null;
+}
+
 export default function Explorer({ properties, whatsapp }: { properties: Property[]; whatsapp: string }) {
-  const params = useSearchParams();
   const path = usePathname();
+  const [query, setQuery] = useState("");
+  const syncQuery = useCallback((qs: string) => setQuery(qs), []);
+  const params = new URLSearchParams(query);
   const f = Object.fromEntries(FILTER_KEYS.map((k) => [k, params.get(k) ?? ""])) as Filters;
   const [sheet, setSheet] = useState(false);
   const range = /^(\d+)-(\d+)$/.exec(params.get("rent") ?? "");
   if (range && !f.min && !f.max) [f.min, f.max] = [range[1], range[2]];
   const set = (patch: Partial<Filters>) => {
-    const next = new URLSearchParams(params.toString());
+    const next = new URLSearchParams(query);
     if (next.has("rent")) {
       next.delete("rent");
       if (f.min) next.set("min", f.min);
       if (f.max) next.set("max", f.max);
     }
     Object.entries(patch).forEach(([k, v]) => (v ? next.set(k, v) : next.delete(k)));
-    window.history.replaceState(null, "", next.size ? `${path}?${next}` : path);
+    const qs = next.toString();
+    setQuery(qs);
+    window.history.replaceState(null, "", qs ? `${path}?${qs}` : path);
   };
-  const clear = () => window.history.replaceState(null, "", path);
+  const clear = () => {
+    setQuery("");
+    window.history.replaceState(null, "", path);
+  };
   useEffect(() => {
     if (!sheet) return;
     const esc = (e: KeyboardEvent) => e.key === "Escape" && setSheet(false);
@@ -81,6 +94,7 @@ export default function Explorer({ properties, whatsapp }: { properties: Propert
 
   return (
     <div className="lg:grid lg:grid-cols-[17rem_1fr] lg:gap-8">
+      <Suspense fallback={null}><SearchParamSync onSync={syncQuery} /></Suspense>
       <aside className="hidden lg:block" aria-label="Filters">
         <div className="panel sticky top-20 max-h-[calc(100dvh-6rem)] overflow-y-auto">
           <div className="flex items-center justify-between"><h2 className="font-bold">Filters</h2>{count > 0 && <button onClick={clear} className="text-sm font-semibold text-brand">Clear all</button>}</div>
@@ -94,7 +108,7 @@ export default function Explorer({ properties, whatsapp }: { properties: Propert
             <input type="search" className="search-pill" placeholder="Search here" value={f.q} onChange={(e) => set({ q: e.target.value })} />
           </label>
         </div>
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-x-3">
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
           <p className="font-medium" role="status">{results.length} PG{results.length === 1 ? "" : "s"} found</p>
           <button className="min-h-11 font-bold text-brand lg:hidden" onClick={() => setSheet(true)}>Filters{count > 0 && ` (${count})`}</button>
           <label className="mt-1 flex basis-full justify-end lg:mt-0 lg:basis-auto"><span className="sr-only">Sort by</span>

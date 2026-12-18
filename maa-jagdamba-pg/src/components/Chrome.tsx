@@ -52,20 +52,17 @@ export function BottomNav() {
   // Property pages use their own WhatsApp / Directions bar instead.
   if (path.startsWith("/admin") || path.startsWith("/pg/")) return null;
   return (
-    <>
-      <div className="h-24 lg:hidden" />
-      <nav aria-label="Quick navigation" className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-30 grid grid-cols-4 gap-1 rounded-full bg-white p-1.5 shadow-[0_8px_30px_rgb(20_70_30/0.18)] lg:hidden">
-        {tabs.map(([href, text, icon]) => {
-          const on = path === href;
-          return (
-            <Link key={href} href={href} aria-current={on ? "page" : undefined}
-              className={`flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-full text-[0.7rem] font-semibold transition-colors duration-300 ${on ? "bg-olive text-brand" : "text-muted"}`}>
-              <Icon name={icon} className="size-6" />{text}
-            </Link>
-          );
-        })}
-      </nav>
-    </>
+    <nav aria-label="Quick navigation" className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-30 grid grid-cols-4 gap-1 rounded-full bg-white p-1.5 shadow-[0_8px_30px_rgb(20_70_30/0.18)] lg:hidden">
+      {tabs.map(([href, text, icon]) => {
+        const on = path === href;
+        return (
+          <Link key={href} href={href} aria-current={on ? "page" : undefined}
+            className={`flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-full text-[0.7rem] font-semibold transition-colors duration-300 ${on ? "bg-olive text-brand" : "text-muted"}`}>
+            <Icon name={icon} className="size-6" />{text}
+          </Link>
+        );
+      })}
+    </nav>
   );
 }
 

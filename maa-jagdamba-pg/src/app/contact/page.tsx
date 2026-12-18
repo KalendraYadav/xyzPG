@@ -1,4 +1,4 @@
-import { Suspense } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { getProperties, getSite } from "@/lib/data";
@@ -6,9 +6,18 @@ import { enquiryMessage, mapsLink, waLink, waNumber } from "@/lib/utils";
 import EnquiryForm from "@/components/EnquiryForm";
 import Icon, { type IconName } from "@/components/Icon";
 import SocialChannels from "@/components/SocialChannels";
+import JsonLd from "@/components/JsonLd";
+import { breadcrumbJsonLd, pageMetadata } from "@/lib/seo";
 
 export const revalidate = 60;
-export const metadata: Metadata = { title: "Contact Us", alternates: { canonical: "/contact" } };
+export const metadata: Metadata = pageMetadata({
+  title: "Contact & Visit Our PG Accommodation in Greater Noida",
+  description:
+    "Ask about room availability, monthly rent, meals, or schedule a walk-in visit directly with the PG owner in Greater Noida.",
+  path: "/contact",
+  image: "/images/pg-building.jpg",
+  imageAlt: "PG residence building exterior",
+});
 
 export default async function Contact() {
   const [site, properties] = await Promise.all([getSite(), getProperties()]);
@@ -27,17 +36,17 @@ export default async function Contact() {
 
   return (
     <div className="wrap pt-5 pb-8 sm:pt-7">
+      <JsonLd data={breadcrumbJsonLd([{ name: "Home", path: "/" }, { name: "Contact", path: "/contact" }])} />
       <section className="relative overflow-hidden rounded-[2rem] bg-[#07190c] shadow-soft ring-1 ring-brand/15 sm:rounded-[2.5rem]">
         {/* Static, un-jittered building photo backdrop framed to show full roofline, windows & trees */}
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden [transform:translateZ(0)]">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
+          <Image
             src="/images/pg-building.jpg"
             alt=""
             width={515}
             height={690}
-            fetchPriority="high"
-            decoding="async"
+            priority
+            sizes="(min-width: 1280px) 1152px, 100vw"
             className="size-full object-cover object-[center_26%] opacity-90 blur-[1.5px]"
           />
           <div className="absolute inset-0 bg-gradient-to-r from-[#051409]/72 via-[#082210]/40 to-[#051409]/56" />
@@ -89,7 +98,7 @@ export default async function Contact() {
                   </span>
                   <div className="min-w-0">
                     <dt className="text-xs font-medium text-mint/85">{item.label}</dt>
-                    <dd className="text-sm font-semibold text-white">
+                    <dd className="text-sm font-semibold break-words text-white">
                       {item.href ? (
                         <a href={item.href} className="hover:text-lemon hover:underline">
                           {item.value}
@@ -132,9 +141,7 @@ export default async function Contact() {
 
           {/* Right column: Translucent enquiry form over the building backdrop */}
           <div id="enquiry-box" className="lg:col-span-5">
-            <Suspense fallback={<p className="rounded-[1.75rem] border border-white/20 bg-[#06180c]/45 p-6 text-white">Loading form…</p>}>
-              <EnquiryForm options={properties.map(({ slug, name }) => ({ slug, name }))} whatsapp={site.whatsapp} variant="glass" />
-            </Suspense>
+            <EnquiryForm options={properties.map(({ slug, name }) => ({ slug, name }))} whatsapp={site.whatsapp} variant="glass" />
           </div>
         </div>
       </section>

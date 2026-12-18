@@ -5,9 +5,16 @@ import { FACILITIES } from "@/lib/utils";
 import type { Media } from "@/lib/types";
 import Photo from "@/components/Photo";
 import Icon, { type IconName } from "@/components/Icon";
+import JsonLd from "@/components/JsonLd";
+import { breadcrumbJsonLd, pageMetadata } from "@/lib/seo";
 
 export const revalidate = 60;
-export const metadata: Metadata = { title: "Facilities and services", alternates: { canonical: "/facilities" } };
+export const metadata: Metadata = pageMetadata({
+  title: "PG Facilities & Everyday Amenities in Greater Noida",
+  description:
+    "Review everyday facilities offered across our PG residences: furnished rooms, study desks, Wi-Fi, RO drinking water, housekeeping, laundry, and power backup.",
+  path: "/facilities",
+});
 
 const FACILITY_IMAGES: Record<string, Media> = {
   furnished: { id: "fac-furnished", type: "image", url: "/gallery/twin-study-room.jpg", category: "Room", alt: "Furnished PG room with beds and study desks" },
@@ -40,6 +47,7 @@ export default async function Facilities() {
 
   return (
     <div className="wrap pt-8 pb-6">
+      <JsonLd data={breadcrumbJsonLd([{ name: "Home", path: "/" }, { name: "Facilities", path: "/facilities" }])} />
       <h1 className="h-page">Facilities and services</h1>
       <p className="mt-3 max-w-2xl text-muted">Facilities differ between properties. Under each one you can see exactly where it is offered.</p>
 
@@ -63,16 +71,16 @@ export default async function Facilities() {
             const atReal = at.flatMap((p) => p.media).filter((m) => m.type === "image" && !m.url.endsWith(".svg"));
             const thumb = FACILITY_IMAGES[k] ?? atReal[0] ?? FALLBACK_SHOTS[0];
             return (
-              <div key={k} className="flex gap-4 rounded-2xl border border-line bg-white p-4 shadow-soft">
-                <div className="aspect-[4/3] w-24 shrink-0 self-start overflow-hidden rounded-xl bg-ivory sm:w-28">
-                  <Photo media={thumb} alt={f.label} sizes="120px" />
+              <div key={k} className="flex flex-col gap-3.5 rounded-2xl border border-line bg-white p-4 shadow-soft min-[425px]:flex-row min-[425px]:gap-4">
+                <div className="aspect-[16/9] w-full shrink-0 self-start overflow-hidden rounded-xl bg-ivory min-[425px]:aspect-[4/3] min-[425px]:w-24 sm:w-28">
+                  <Photo media={thumb} alt={f.label} sizes="(min-width: 425px) 120px, 100vw" />
                 </div>
                 <div className="min-w-0 flex-1">
-                  <dt className="flex items-center gap-2 text-lg font-bold">
+                  <dt className="flex items-center gap-2 text-lg leading-snug font-bold">
                     <span className="grid size-7 shrink-0 place-items-center rounded-full bg-olive text-brand">
                       <Icon name={k as IconName} className="size-4" />
                     </span>
-                    <span className="truncate">{f.label}</span>
+                    <span>{f.label}</span>
                   </dt>
                   <dd className="mt-1 text-sm text-muted">{f.text}</dd>
                   <dd className="mt-2.5 flex flex-wrap gap-1.5">

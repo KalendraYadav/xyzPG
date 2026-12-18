@@ -1,18 +1,22 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { getPosts } from "@/lib/data";
+import JsonLd from "@/components/JsonLd";
+import { breadcrumbJsonLd, pageMetadata } from "@/lib/seo";
 
 export const revalidate = 60;
-export const metadata: Metadata = {
-  title: "PG living blog: guides for students and working professionals",
-  description: "Practical guides on choosing a PG: visit checklist, security deposit, sharing options and AC or non-AC rooms.",
-  alternates: { canonical: "/blog" },
-};
+export const metadata: Metadata = pageMetadata({
+  title: "PG Living Guides & Greater Noida Stay Checklists",
+  description:
+    "Practical guides on choosing a PG in Greater Noida: property visit checklist, security deposit rules, AC vs non-AC costs, and sharing options.",
+  path: "/blog",
+});
 
 export default async function Blog() {
   const posts = await getPosts();
   return (
-    <div className="wrap pt-8">
+    <div className="wrap pt-8 pb-6">
+      <JsonLd data={breadcrumbJsonLd([{ name: "Home", path: "/" }, { name: "Blog", path: "/blog" }])} />
       <h1 className="h-page">Blog</h1>
       <p className="mt-2 max-w-2xl text-muted">Practical guides for finding and living in a PG.</p>
       {posts.length === 0 && <p className="panel mt-6">No articles yet.</p>}

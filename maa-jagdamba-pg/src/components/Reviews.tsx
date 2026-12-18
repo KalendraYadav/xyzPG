@@ -1,10 +1,10 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { hasSupabase, supabase } from "@/lib/supabase";
 import type { Review } from "@/lib/types";
 import Icon from "./Icon";
 
 const preview = process.env.NEXT_PUBLIC_DEMO === "1";
+const hasSupabase = Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY);
 
 function Stars({ n }: { n: number }) {
   return (
@@ -27,7 +27,6 @@ export default function Reviews({ reviews }: { reviews: Review[] }) {
     const card = el?.children[i] as HTMLElement | undefined;
     if (el && card) el.scrollTo({ left: card.offsetLeft - (el.clientWidth - card.clientWidth) / 2, behavior: smooth ? "smooth" : "auto" });
   }, []);
-  useEffect(() => { centre(0, false); }, [centre, shown.length]);
 
   const onScroll = () => {
     const el = track.current!;
@@ -43,11 +42,11 @@ export default function Reviews({ reviews }: { reviews: Review[] }) {
   const go = (d: number) => centre((active + d + shown.length) % shown.length);
 
   return (
-    <section aria-labelledby="reviews-title" className="mt-16 overflow-hidden rounded-[2.5rem] bg-[radial-gradient(ellipse_at_top,#12351f,#06140b_70%)] py-12 text-white">
+    <section aria-labelledby="reviews-title" className="cv-auto mt-16 overflow-hidden rounded-[2rem] bg-[radial-gradient(ellipse_at_top,#12351f,#06140b_70%)] py-10 text-white sm:rounded-[2.5rem] sm:py-12">
       <div className="wrap text-center">
-        <h2 id="reviews-title" className="text-3xl font-bold sm:text-4xl">What our residents say</h2>
+        <h2 id="reviews-title" className="text-2xl font-bold min-[375px]:text-3xl sm:text-4xl">What our residents say</h2>
         <p className="mt-2 text-white/70">
-          {reviews.length ? `Rated ${average} out of 5 in ${reviews.length} review${reviews.length === 1 ? "" : "s"} on this website` : "No reviews yet. Stayed with us? Be the first to write one."}
+          {reviews.length ? `Rated ${average} out of 5 in ${reviews.length} review${reviews.length === 1 ? "" : "s"} on this website` : "Resident reviews will be published here once verified feedback opens."}
         </p>
       </div>
 
@@ -96,6 +95,7 @@ function ReviewForm() {
     setError("");
     if (d.website || preview) return setState("done");
     setState("busy");
+    const { supabase } = await import("@/lib/supabase");
     const { error } = await supabase().from("reviews").insert(row);
     if (error) { setState("idle"); return setError("Your review could not be sent. Please try again later."); }
     setState("done");

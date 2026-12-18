@@ -3,6 +3,7 @@ import type { Site } from "@/lib/types";
 import { enquiryMessage, waLink, waNumber } from "@/lib/utils";
 import { Logo } from "./Chrome";
 import Icon from "./Icon";
+import DevCredit from "./DevCredit";
 
 const NAV_COLUMNS = [
   {
@@ -38,12 +39,12 @@ export default function Footer({ site }: { site: Site }) {
   const phoneDigits = waNumber(site.phone);
 
   return (
-    <footer className="mt-8 overflow-hidden rounded-t-[2.5rem] bg-mint pt-10 sm:pt-14">
+    <footer className="cv-auto mt-8 overflow-hidden rounded-t-[2rem] bg-mint pt-10 pb-28 sm:rounded-t-[2.5rem] sm:pt-14 lg:pb-0">
       <div className="wrap">
         {/* Monumental faded brand wordmark */}
         <div
           aria-hidden="true"
-          className="select-none bg-gradient-to-b from-[#0b3b17] via-[#187a30]/80 to-[#d6f5dc]/15 bg-clip-text text-center text-[clamp(3.3rem,13.5vw,10.25rem)] leading-[0.88] font-extrabold tracking-[-0.045em] text-transparent"
+          className="select-none bg-gradient-to-b from-[#0b3b17] via-[#187a30]/80 to-[#d6f5dc]/15 bg-clip-text text-center text-[clamp(2.9rem,13vw,10.25rem)] leading-[0.88] font-extrabold tracking-[-0.045em] text-transparent"
         >
           mypg.com
         </div>
@@ -92,9 +93,10 @@ export default function Footer({ site }: { site: Site }) {
           </div>
 
           <nav aria-label="Footer" className="grid grid-cols-2 gap-8 sm:grid-cols-3 lg:col-span-7">
+            <h2 className="sr-only">Footer navigation</h2>
             {NAV_COLUMNS.map((col) => (
               <div key={col.title}>
-                <h3 className="text-xs font-bold tracking-wider text-brand uppercase">{col.title}</h3>
+                <h3 className="text-xs font-bold tracking-wider text-brand-dark uppercase">{col.title}</h3>
                 <ul className="mt-3.5 space-y-2.5 text-sm font-medium text-ink/85">
                   {col.links.map(([label, href]) => (
                     <li key={href}>
@@ -109,9 +111,9 @@ export default function Footer({ site }: { site: Site }) {
           </nav>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-brand/15 py-5 text-xs text-muted">
-          <p>© {new Date().getFullYear()} mypg.com</p>
-          <p>All rights reserved.</p>
+        <div className="flex flex-col items-start justify-between gap-2 border-t border-brand/15 py-5 text-xs text-muted sm:flex-row sm:items-center">
+          <p>© {new Date().getFullYear()} mypg.com · All rights reserved.</p>
+          <DevCredit variant="footer" />
         </div>
       </div>
     </footer>

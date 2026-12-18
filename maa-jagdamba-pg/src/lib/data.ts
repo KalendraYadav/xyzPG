@@ -18,7 +18,10 @@ const db = () =>
 
 export async function getProperties(): Promise<Property[]> {
   if (isDemo) return demoProperties;
-  if (!hasSupabase) return (propertiesJson as unknown as Property[]).filter((p) => p.published);
+  if (!hasSupabase) {
+    const local = (propertiesJson as unknown as Property[]).filter((p) => p.published);
+    return local.length ? local : demoProperties;
+  }
   const { data, error } = await db().from("properties").select("*").eq("published", true).order("name");
   if (error) throw new Error("Could not load properties: " + error.message);
   return data as Property[];
