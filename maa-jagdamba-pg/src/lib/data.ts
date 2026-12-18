@@ -47,7 +47,10 @@ export async function getPosts(): Promise<Post[]> {
 
 export async function getReviews(): Promise<Review[]> {
   if (isDemo) return demoReviews;
-  if (!hasSupabase) return (reviewsJson as Review[]).filter((r) => r.approved);
+  if (!hasSupabase) {
+    const local = (reviewsJson as Review[]).filter((r) => r.approved);
+    return local.length ? local : demoReviews;
+  }
   const { data, error } = await db().from("reviews").select("*").eq("approved", true).order("created_at", { ascending: false }).limit(200);
   if (error) {
     console.error("Could not load reviews:", error.message);
